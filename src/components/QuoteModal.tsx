@@ -10,6 +10,7 @@ import {
   FileText 
 } from 'lucide-react';
 import { SERVICES } from '../data/initialData';
+import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
 export const QuoteModal: React.FC = () => {
   const { isQuoteModalOpen, setIsQuoteModalOpen, prefilledQuoteService, addQuoteRequest } = useApp();
@@ -76,54 +77,70 @@ export const QuoteModal: React.FC = () => {
 
     setIsSubmitting(true);
 
-    // Submit to Formspree (replace YOUR_FORM_ID with your Formspree form ID)
-    const formData = new FormData();
-    formData.append('name', name.trim());
-    formData.append('email', email.trim());
-    formData.append('company', company.trim() || '');
-    formData.append('sourceLanguage', sourceLanguage);
-    formData.append('targetLanguage', targetLanguage);
-    formData.append('service', service);
-    formData.append('industry', industry);
-    formData.append('wordCount', String(wordCount || 0));
-    formData.append('deadline', deadline || '');
-    formData.append('projectDescription', projectDescription.trim());
-    formData.append('estimatedFee', String(estimatedFee));
-    formData.append('currency', 'EUR');
-    if (selectedFile) {
-      formData.append('attachment', selectedFile);
-    }
+    let uploadedFileName: string | undefined = undefined;
+    let fileUrl: string | undefined = undefined;
 
     try {
-      const response = await fetch('https://formspree.io/f/YOUR_FORM_ID', {
-        method: 'POST',
-        body: formData,
-        headers: { 'Accept': 'application/json' }
+      if (!isSupabaseConfigured() || !supabase) {
+        throw new Error('Supabase is not configured. Please set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.');
+      }
+
+      // Upload file to Supabase Storage if present
+      if (selectedFile) {
+        const fileExt = selectedFile.name.split('.').pop();
+        const filePath = `quotes/${Date.now()}-${selectedFile.name.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
+        const { data: uploadData, error: uploadError } = await supabase.storage
+          .from('quote-files')
+          .upload(filePath, selectedFile, { upsert: false });
+
+        if (uploadError) throw uploadError;
+
+        const { data: urlData } = supabase.storage.from('quote-files').getPublicUrl(filePath);
+        fileUrl = urlData.publicUrl;
+        uploadedFileName = selectedFile.name;
+      }
+
+      // Insert quote request
+      const { error: insertError } = await supabase.from('quote_requests').insert({
+        name: name.trim(),
+        email: email.trim(),
+        company: company.trim() || null,
+        source_language: sourceLanguage,
+        target_language: targetLanguage,
+        service,
+        industry,
+        word_count: Number(wordCount) || 0,
+        deadline: deadline || null,
+        project_description: projectDescription.trim(),
+        file_name: uploadedFileName || null,
+        estimated_fee: estimatedFee,
+        currency: 'EUR',
+        status: 'new'
       });
 
-      if (response.ok) {
-        // Also keep a local copy
-        await addQuoteRequest({
-          name: name.trim(),
-          email: email.trim(),
-          company: company.trim() || undefined,
-          sourceLanguage,
-          targetLanguage,
-          service,
-          industry,
-          wordCount: Number(wordCount) || 0,
-          deadline: deadline || undefined,
-          projectDescription: projectDescription.trim(),
-          fileName,
-          estimatedFee,
-          currency: 'EUR'
-        });
-        setIsSubmitted(true);
-      } else {
-        alert('Something went wrong. Please try again or email favourlancee@gmail.com directly.');
-      }
-    } catch (err) {
-      alert('Network error. Please try again or email favourlancee@gmail.com directly.');
+      if (insertError) throw insertError;
+
+      // Also keep local copy for immediate admin view
+      await addQuoteRequest({
+        name: name.trim(),
+        email: email.trim(),
+        company: company.trim() || undefined,
+        sourceLanguage,
+        targetLanguage,
+        service,
+        industry,
+        wordCount: Number(wordCount) || 0,
+        deadline: deadline || undefined,
+        projectDescription: projectDescription.trim(),
+        fileName: uploadedFileName,
+        estimatedFee,
+        currency: 'EUR'
+      });
+
+      setIsSubmitted(true);
+    } catch (err: any) {
+      console.error(err);
+      alert(err.message || 'Failed to submit. Please try again or email favourlancee@gmail.com directly.');
     }
 
     setIsSubmitting(false);
