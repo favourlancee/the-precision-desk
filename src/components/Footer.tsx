@@ -99,7 +99,7 @@ export const Footer: React.FC = () => {
           {/* Platform & Ecosystem */}
           <div className="space-y-3">
             <h4 className="text-xs font-mono-tag uppercase tracking-wider text-[#94A3B8]">
-              Tools & Directory
+              Tools & Resources
             </h4>
             <ul className="space-y-2 text-sm text-[#CBD5E1]">
               <li>
@@ -124,14 +124,6 @@ export const Footer: React.FC = () => {
                   className="hover:text-white transition-colors"
                 >
                   Translator Resources
-                </button>
-              </li>
-              <li>
-                <button 
-                  onClick={() => handleNav('directory')}
-                  className="hover:text-white transition-colors"
-                >
-                  Independent Directory
                 </button>
               </li>
             </ul>
