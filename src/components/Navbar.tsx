@@ -22,7 +22,6 @@ export const Navbar: React.FC = () => {
     { tab: 'portfolio', label: 'Portfolio' },
     { tab: 'tools', label: 'Tools' },
     { tab: 'resources', label: 'Resources' },
-    { tab: 'directory', label: 'Directory' },
   ];
 
   const handleNavClick = (tab: NavigationTab) => {
