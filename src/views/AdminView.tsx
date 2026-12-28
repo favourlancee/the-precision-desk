@@ -19,6 +19,83 @@ import {
 import { SUPABASE_SCHEMA_SQL } from '../data/initialData';
 import { QuoteRequest, PortfolioProject, ResourceItem, TranslatorProfile } from '../types';
 
+
+const ADMIN_PASSWORD = 'precisiondesk2026'; // Change this password
+
+function AdminLoginGate({ children }: { children: React.ReactNode }) {
+  const [isAuthenticated, setIsAuthenticated] = useState(() => {
+    return sessionStorage.getItem('precision_admin_auth') === 'true';
+  });
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+
+  const handleLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (password === ADMIN_PASSWORD) {
+      sessionStorage.setItem('precision_admin_auth', 'true');
+      setIsAuthenticated(true);
+      setError('');
+    } else {
+      setError('Incorrect password');
+      setPassword('');
+    }
+  };
+
+  const handleLogout = () => {
+    sessionStorage.removeItem('precision_admin_auth');
+    setIsAuthenticated(false);
+  };
+
+  if (!isAuthenticated) {
+    return (
+      <div className="max-w-md mx-auto px-4 py-24">
+        <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-8">
+          <div className="text-center mb-6">
+            <div className="w-12 h-12 mx-auto rounded-full bg-[#0F766E]/10 flex items-center justify-center mb-3">
+              <ShieldAlert className="w-6 h-6 text-[#0F766E]" />
+            </div>
+            <h2 className="font-editorial text-2xl font-bold text-[#0F172A]">Admin Access</h2>
+            <p className="text-sm text-[#64748B] mt-1">Enter the password to continue</p>
+          </div>
+          <form onSubmit={handleLogin} className="space-y-4">
+            <div>
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Password"
+                className="w-full px-4 py-3 text-sm border border-[#CBD5E1] rounded-lg focus:ring-2 focus:ring-[#0F766E]/20 focus:border-[#0F766E] outline-none"
+                autoFocus
+              />
+              {error && <p className="text-xs text-red-600 mt-1.5">{error}</p>}
+            </div>
+            <button
+              type="submit"
+              className="w-full py-3 text-sm font-semibold text-white bg-[#0F766E] hover:bg-[#115E59] rounded-lg transition-colors"
+            >
+              Unlock Admin
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 flex justify-end">
+        <button
+          onClick={handleLogout}
+          className="text-xs font-mono-tag text-[#64748B] hover:text-[#0F172A] underline"
+        >
+          Log out
+        </button>
+      </div>
+      {children}
+    </div>
+  );
+}
+
 export const AdminView: React.FC = () => {
   const { 
     quoteRequests, 
@@ -83,6 +160,7 @@ export const AdminView: React.FC = () => {
   };
 
   return (
+    <AdminLoginGate>
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
       
       {/* Header */}
@@ -548,5 +626,6 @@ export const AdminView: React.FC = () => {
       )}
 
     </div>
+    </AdminLoginGate>
   );
 };
