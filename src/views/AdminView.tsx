@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import { 
   Database, 
@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { SUPABASE_SCHEMA_SQL } from '../data/initialData';
 import { QuoteRequest, PortfolioProject, ResourceItem, TranslatorProfile } from '../types';
+import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
 
 const ADMIN_PASSWORD = 'precisiondesk2026'; // Change this password
@@ -120,6 +121,36 @@ export const AdminView: React.FC = () => {
   const [newProjectService, setNewProjectService] = useState('Translation');
   const [newProjectDesc, setNewProjectDesc] = useState('');
   const [newProjectIsDemo, setNewProjectIsDemo] = useState(true);
+
+  // Supabase quotes
+  const [remoteQuotes, setRemoteQuotes] = useState<any[]>([]);
+  const [loadingQuotes, setLoadingQuotes] = useState(false);
+  const [quoteError, setQuoteError] = useState<string | null>(null);
+
+  const loadQuotes = async () => {
+    if (!isSupabaseConfigured() || !supabase) {
+      setQuoteError('Supabase not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.');
+      return;
+    }
+    setLoadingQuotes(true);
+    setQuoteError(null);
+    const { data, error } = await supabase
+      .from('quote_requests')
+      .select('*')
+      .order('created_at', { ascending: false });
+    setLoadingQuotes(false);
+    if (error) {
+      setQuoteError(error.message);
+    } else {
+      setRemoteQuotes(data || []);
+    }
+  };
+
+  useEffect(() => {
+    if (activeAdminTab === 'quotes') {
+      loadQuotes();
+    }
+  }, [activeAdminTab]);
 
   const copySql = () => {
     navigator.clipboard.writeText(SUPABASE_SCHEMA_SQL);
@@ -258,12 +289,29 @@ export const AdminView: React.FC = () => {
             <h3 className="font-editorial text-xl font-bold text-[#0F172A]">
               Incoming Project Inquiries & Quote Requests
             </h3>
-            <span className="text-xs text-[#64748B] font-mono-tag">
-              Table: <code>quote_requests</code>
-            </span>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={loadQuotes}
+                disabled={loadingQuotes}
+                className="text-xs font-mono-tag px-2 py-1 rounded border border-[#CBD5E1] text-[#334155] hover:bg-[#F1F5F9] disabled:opacity-50"
+              >
+                {loadingQuotes ? 'Loading…' : 'Refresh'}
+              </button>
+              <span className="text-xs text-[#64748B] font-mono-tag">
+                Table: <code>quote_requests</code>
+              </span>
+            </div>
           </div>
 
-          {quoteRequests.length === 0 ? (
+          {quoteError && (
+            <div className="p-4 bg-red-50 border border-red-200 rounded-lg text-xs text-red-700">
+              {quoteError}
+            </div>
+          )}
+
+          {loadingQuotes ? (
+            <div className="p-8 text-center text-sm text-[#64748B]">Loading quotes from Supabase…</div>
+          ) : remoteQuotes.length === 0 ? (
             <div className="p-8 text-center bg-white rounded-xl border border-[#E2E8F0]">
               <Inbox className="w-8 h-8 text-[#94A3B8] mx-auto mb-2" />
               <p className="text-sm font-semibold text-[#0F172A]">No inquiries logged yet.</p>
@@ -271,7 +319,7 @@ export const AdminView: React.FC = () => {
             </div>
           ) : (
             <div className="space-y-4">
-              {quoteRequests.map((q) => (
+              {remoteQuotes.map((q) => (
                 <div
                   key={q.id}
                   className="p-6 rounded-xl bg-white border border-[#E2E8F0] shadow-xs space-y-4"
@@ -333,18 +381,18 @@ export const AdminView: React.FC = () => {
                     </div>
                     <div>
                       <span className="text-[#64748B] block">Language Pair:</span>
-                      <strong className="text-[#0F172A]">{q.sourceLanguage} → {q.targetLanguage}</strong>
+                      <strong className="text-[#0F172A]">{q.source_language} → {q.target_language}</strong>
                     </div>
                     <div>
                       <span className="text-[#64748B] block">Words & Deadline:</span>
                       <strong className="text-[#0F172A]">
-                        {q.wordCount ? `${q.wordCount.toLocaleString()} w` : 'Unspecified'} {q.deadline ? `· Due ${q.deadline}` : ''}
+                        {q.word_count ? `${q.word_count.toLocaleString()} w` : 'Unspecified'} {q.deadline ? `· Due ${q.deadline}` : ''}
                       </strong>
                     </div>
                     <div>
                       <span className="text-[#64748B] block">Attachment:</span>
                       <strong className="text-[#0F172A] truncate block">
-                        {q.fileName || 'No file'}
+                        {q.file_name || 'No file'}
                       </strong>
                     </div>
                   </div>
@@ -353,7 +401,7 @@ export const AdminView: React.FC = () => {
                   <div className="text-xs text-[#334155] leading-relaxed">
                     <strong className="text-[#0F172A] block mb-0.5">Project Scope:</strong>
                     <p className="bg-[#F8FAFC] p-3 rounded border border-[#E2E8F0]">
-                      {q.projectDescription}
+                      {q.project_description}
                     </p>
                   </div>
                 </div>
