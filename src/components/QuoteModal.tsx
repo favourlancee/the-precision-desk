@@ -25,6 +25,7 @@ export const QuoteModal: React.FC = () => {
   const [deadline, setDeadline] = useState('');
   const [projectDescription, setProjectDescription] = useState('');
   const [fileName, setFileName] = useState<string | undefined>(undefined);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
   
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -62,8 +63,9 @@ export const QuoteModal: React.FC = () => {
 
   const estimatedFee = Math.round(wordCount * getBaseRatePerWord(service));
 
-  const handleFileUploadMock = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
+      setSelectedFile(e.target.files[0]);
       setFileName(e.target.files[0].name);
     }
   };
@@ -73,26 +75,58 @@ export const QuoteModal: React.FC = () => {
     if (!name.trim() || !email.trim() || !projectDescription.trim()) return;
 
     setIsSubmitting(true);
-    await new Promise(r => setTimeout(r, 600));
 
-    await addQuoteRequest({
-      name: name.trim(),
-      email: email.trim(),
-      company: company.trim() || undefined,
-      sourceLanguage,
-      targetLanguage,
-      service,
-      industry,
-      wordCount: Number(wordCount) || 0,
-      deadline: deadline || undefined,
-      projectDescription: projectDescription.trim(),
-      fileName,
-      estimatedFee,
-      currency: 'EUR'
-    });
+    // Submit to Formspree (replace YOUR_FORM_ID with your Formspree form ID)
+    const formData = new FormData();
+    formData.append('name', name.trim());
+    formData.append('email', email.trim());
+    formData.append('company', company.trim() || '');
+    formData.append('sourceLanguage', sourceLanguage);
+    formData.append('targetLanguage', targetLanguage);
+    formData.append('service', service);
+    formData.append('industry', industry);
+    formData.append('wordCount', String(wordCount || 0));
+    formData.append('deadline', deadline || '');
+    formData.append('projectDescription', projectDescription.trim());
+    formData.append('estimatedFee', String(estimatedFee));
+    formData.append('currency', 'EUR');
+    if (selectedFile) {
+      formData.append('attachment', selectedFile);
+    }
+
+    try {
+      const response = await fetch('https://formspree.io/f/YOUR_FORM_ID', {
+        method: 'POST',
+        body: formData,
+        headers: { 'Accept': 'application/json' }
+      });
+
+      if (response.ok) {
+        // Also keep a local copy
+        await addQuoteRequest({
+          name: name.trim(),
+          email: email.trim(),
+          company: company.trim() || undefined,
+          sourceLanguage,
+          targetLanguage,
+          service,
+          industry,
+          wordCount: Number(wordCount) || 0,
+          deadline: deadline || undefined,
+          projectDescription: projectDescription.trim(),
+          fileName,
+          estimatedFee,
+          currency: 'EUR'
+        });
+        setIsSubmitted(true);
+      } else {
+        alert('Something went wrong. Please try again or email favourlancee@gmail.com directly.');
+      }
+    } catch (err) {
+      alert('Network error. Please try again or email favourlancee@gmail.com directly.');
+    }
 
     setIsSubmitting(false);
-    setIsSubmitted(true);
   };
 
   const handleClose = () => {
@@ -327,7 +361,7 @@ export const QuoteModal: React.FC = () => {
                 <input
                   type="file"
                   id="quote-file-input"
-                  onChange={handleFileUploadMock}
+                  onChange={handleFileChange}
                   className="hidden"
                 />
                 <label htmlFor="quote-file-input" className="cursor-pointer flex flex-col items-center gap-1">
