@@ -5,7 +5,6 @@ export type NavigationTab =
   | 'portfolio' 
   | 'tools' 
   | 'resources' 
-  | 'directory' 
   | 'admin';
 
 export interface ServiceItem {
