@@ -13,7 +13,6 @@ import { ServicesView } from './views/ServicesView';
 import { PortfolioView } from './views/PortfolioView';
 import { ToolsView } from './views/ToolsView';
 import { ResourcesView } from './views/ResourcesView';
-import { DirectoryView } from './views/DirectoryView';
 import { AdminView } from './views/AdminView';
 import { CheckCircle2 } from 'lucide-react';
 
@@ -34,8 +33,6 @@ const MainContent: React.FC = () => {
         return <ToolsView />;
       case 'resources':
         return <ResourcesView />;
-      case 'directory':
-        return <DirectoryView />;
       case 'admin':
         return <AdminView />;
       default:
