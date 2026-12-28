@@ -82,7 +82,7 @@ export const AboutView: React.FC = () => {
 
           <div className="md:col-span-4 flex flex-col items-center text-center p-6 bg-[#F8FAFC] rounded-xl border border-[#E2E8F0]">
             <img
-              src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=400"
+              src="/favour-profile.jpg"
               alt="Favour Dudubo"
               referrerPolicy="no-referrer"
               className="w-32 h-32 rounded-full object-cover border-4 border-white shadow-md mb-3"
