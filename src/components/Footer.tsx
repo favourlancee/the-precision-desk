@@ -142,6 +142,22 @@ export const Footer: React.FC = () => {
                 <Mail className="w-3.5 h-3.5" />
                 {FAVOUR_PROFILE.email}
               </a>
+              <a 
+                href="https://www.linkedin.com/in/favour-niy/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 text-xs text-[#2DD4BF] hover:underline font-mono-tag"
+              >
+                <span>LinkedIn</span>
+              </a>
+              <a 
+                href="https://www.proz.com/profile/4578103"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 text-xs text-[#2DD4BF] hover:underline font-mono-tag"
+              >
+                <span>ProZ</span>
+              </a>
               <p className="text-xs text-[#94A3B8]">
                 Domain: <span className="text-white font-mono-tag">{FAVOUR_PROFILE.domain}</span>
               </p>
