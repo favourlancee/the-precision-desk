@@ -91,8 +91,9 @@ export const AboutView: React.FC = () => {
             <p className="text-xs text-[#0F766E] font-mono-tag">Founder, The Precision Desk</p>
             <div className="w-full mt-4 pt-4 border-t border-[#E2E8F0] text-xs font-mono-tag text-[#64748B] space-y-1.5 text-left">
               <div><strong className="text-[#334155]">Location:</strong> Remote / Global</div>
-              <div><strong className="text-[#334155]">Capacity:</strong> ~2,000 words/day</div>
+              <div><strong className="text-[#334155]">Capacity:</strong> ~5,000 words/day</div>
               <div><strong className="text-[#334155]">Direct Contact:</strong> favourlancee@gmail.com</div>
+              <div><strong className="text-[#334155]">Business:</strong> favour@theprecisiondesk.com</div>
             </div>
           </div>
 
