@@ -80,26 +80,6 @@ export const Navbar: React.FC = () => {
 
           {/* Action CTAs */}
           <div className="hidden lg:flex items-center gap-3">
-            {/* Admin foundation toggle */}
-            <button
-              id="nav-admin-toggle-btn"
-              onClick={() => handleNavClick('admin')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 text-xs rounded border transition-all ${
-                activeTab === 'admin'
-                  ? 'bg-[#0F172A] text-white border-[#0F172A]'
-                  : 'bg-white text-[#475569] border-[#CBD5E1] hover:border-[#94A3B8] hover:text-[#0F172A]'
-              }`}
-              title="Admin CMS & Supabase Architecture"
-            >
-              <Database className="w-3.5 h-3.5 text-[#0F766E]" />
-              <span className="font-mono-tag">Admin</span>
-              {pendingQuotesCount > 0 && (
-                <span className="ml-1 px-1.5 py-0.2 bg-[#0F766E] text-white text-[10px] font-bold rounded-full">
-                  {pendingQuotesCount}
-                </span>
-              )}
-            </button>
-
             {/* Primary Quote CTA */}
             <button
               id="nav-request-quote-cta"
@@ -160,21 +140,6 @@ export const Navbar: React.FC = () => {
           ))}
           
           <div className="pt-3 border-t border-[#E2E8F0] flex flex-col gap-2">
-            <button
-              onClick={() => handleNavClick('admin')}
-              className="w-full flex items-center justify-between px-3 py-2.5 rounded-md text-sm text-[#334155] bg-white border border-[#CBD5E1]"
-            >
-              <span className="flex items-center gap-2">
-                <Database className="w-4 h-4 text-[#0F766E]" />
-                Admin CMS & Database
-              </span>
-              {pendingQuotesCount > 0 && (
-                <span className="px-2 py-0.5 bg-[#0F766E] text-white text-xs font-bold rounded-full">
-                  {pendingQuotesCount} new
-                </span>
-              )}
-            </button>
-
             <button
               onClick={() => {
                 setMobileMenuOpen(false);
