@@ -114,7 +114,6 @@ export const QuoteModal: React.FC = () => {
         project_description: projectDescription.trim(),
         file_name: uploadedFileName || null,
         estimated_fee: estimatedFee,
-        currency: 'EUR',
         status: 'new'
       });
 
